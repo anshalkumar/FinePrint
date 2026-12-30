@@ -1,0 +1,51 @@
+doc_id,commit_new,changed,stated_date,verdict,reason
+contrib/Meetup/Privacy Policy,ff76ca5281c4b73f854619ececc132b50aab1136,2022-11-18,2022-10-03,right,
+contrib/Badoo/Terms of Service,d1f08aad1044064e8fac3d2e13cb589e8fe9cb22,2021-05-26,2021-03-30,right,
+contrib/Viber/Privacy Policy,37953c7146365e1975be58b048747d46a8b97e9f,2021-08-03,2019-11-01,right,
+dating/Hily/Terms of Service,e6ecf1ae7e12e7df209be15dd54ef53f446b3430,2025-03-19,2024-12-10,right,
+vlopses-us/WhatsApp/Privacy Policy,e2d75ca4c115f44e9712d327d6eeac1493b9bd6f,2026-11-03,2021-01-04,right,
+contrib/ulster.ac.uk/Trackers Policy,e919a6b1ca0ae95f1cd58cc4317fff07d8cb06a0,2021-06-23,2021-04-25,right,
+contrib/Webs/Terms of Service,f3c7d6cd2f2771c1c461433d73f32ea49a34ad71,2020-12-09,2013-07-31,doubtful,so much changed at once that it may be another page
+contrib/Google Ads/Privacy Policy,4bec1352978bfb5a00a3bda6b637bc9006a2e2df,2025-12-10,2025-07-01,doubtful,so much changed at once that it may be another variant of the page
+contrib/Deliveroo/Terms of Service,672aa77883d2224ff45cf8c7dd8b1eb9d7764a67,2025-03-27,2024-11-15,right,
+contrib/pixiv/Terms of Service,a92494a022fc7eed7ed893c1f56404dfe19b6eed,2023-10-03,2019-07-18,wrong,the date belongs to one part of the page
+contrib/Financial Times/Terms of Service,c0cfb7565f7cc128c64f5bcabe471b0a1dae4cb2,2025-12-10,2024-06-13,right,
+genai/Le Chat/Terms of Service,92bc8bf0cd5cc770be0653bc2381ddf70963db03,2025-10-08,2025-05-27,right,
+contrib/Disqus/Privacy Policy,15a04db2cd758f0ad5001f4f08bb95e29bb9fbe9,2021-06-30,2021-04-12,right,
+contrib/Vodafone.ie/Trackers Policy,4a8450d06122ad065a6cb01de5bd568501d41088,2025-11-27,2025-07-04,right,
+contrib/Xing/Privacy Policy,60f5c8d7e2a8cc61770b9c23837399bb0836e993,2021-04-09,2021-02-05,right,
+contrib/Vodafone.ie/Trackers Policy,cf80ff783a6afeb9806a647a6663a755da8344c1,2025-10-23,2025-07-04,doubtful,so much changed at once that it may be another variant of the page
+contrib/Meetup/Privacy Policy,c9cc7b2af13fe531cf6257eb79bb0d3381f42a1f,2020-11-10,2020-06-12,right,
+user-rights/TikTok/Advertising Content Policy,68dec06e963a016a2a6cb72ca0145e0e348c0715,2026-09-25,2026-04-01,right,
+contrib/LinkedIn/Terms of Service,b656cfb50ec2ca55eae4713d2858090dbdb4e5c5,2025-09-04,2020-10-01,wrong,the date belongs to an older version
+contrib/Alibaba.com/Privacy Policy,2b8f682e67884211f694cf8becb0756510811d31,2025-10-27,2025-05-30,right,
+contrib/Taboola/Privacy Policy,dea12b1025cd061a38aab7463cde0474ab9ca914,2024-05-17,2023-12-29,right,
+contrib/IGN Entertainment/Terms of Service,31cbc2a7398b736f6e52974869a78ed96a1f4133,2020-12-15,2020-04-14,right,
+genai-eu/Google Generative AI Services/Privacy Policy,d01048c8914e2b0b38f7b30d985e212138180e11,2026-07-12,2026-04-02,right,
+contrib/Tumblr/Terms of Service,8a0a04e17cd5402f9b17c3008fb2f7e00ab74b98,2021-09-27,2021-07-21,right,
+vlopses-us/Pinterest/Commercial Terms,70f3e6d8bc12e2bcaf03a6f8fb95bb02bfb453d8,2026-03-17,2025-04-01,right,
+contrib/Philip Morris International/Privacy Policy,0a2dbac1f74e61090f87e9b9af2b26ad7bb11362,2026-06-09,2025-06-01,right,
+contrib/Wolfram/Privacy Policy,b0745de21c9e6e4f9750a3455b9e4d20c80ebfea,2023-04-26,2023-01-01,right,
+vlopses-us/WhatsApp/Privacy Policy,b50e998441fdb902eba5d7f91ed2f605b60fd746,2026-07-11,2021-01-04,right,
+contrib/Lyft/Terms of Service,d695892784614ae9f47bb5c2b6dedd7326a3b916,2025-12-13,2024-12-13,right,
+contrib/IPinfo/Privacy Policy,58599820dac827e9a361ff8fdbec27666f6292a1,2025-02-11,2024-08-01,wrong,the new sentence states nothing
+genai/DALL·E/Platform to Business Notice,6019dec79e294203fa5349f680b99fcc036e8970,2026-05-18,2026-01-01,right,
+user-rights/TikTok/Advertising Content Policy,22ae0c3c1fedd5816232fc46796323eb14e84e5d,2026-10-20,2026-04-01,right,
+contrib/SurveyMonkey/Privacy Policy,ce1bfcb32801e6fb664aee88009e9fe13c256728,2021-02-18,2020-11-02,wrong,text of a cookie banner
+contrib/ArtStation/Terms of Service,9ab9f4fcf3e3b6b88208617046feb6d843fcb9f8,2023-11-22,2023-08-18,wrong,the date belongs to one number on the page
+contrib/LinkedIn/Privacy Policy,f595b44b96ce430a1b6ebd265cc79b2af535a9d2,2023-01-19,2020-08-11,right,
+genai/ChatGPT/Terms of Service,b9fd5c99920c3995b2c4d3f5af075ab777fb1dab,2026-07-15,2026-01-16,right,
+genai/Copy.AI/Privacy Policy,46f2f4ee9d9342eae030b69688560a445824e3f1,2025-03-13,2023-11-27,right,
+contrib/Alibaba.com/Privacy Policy,98db92ca5c1cf603ecf0a904ab2b84f84dcef42b,2025-11-07,2025-05-30,right,
+contrib/Dailymotion/Terms of Service,36c44c727bb35607e2e2882f8e6cc359cafcc092,2024-07-03,2024-05-24,right,
+contrib/Viber/Privacy Policy,9be9b1a9f40e9615d0a404d037b8274d3853ee3f,2022-08-16,2022-03-22,right,
+contrib/Yahoo/Terms of Service,39d34d71ee1a85648aa4cc525327ae19b4b3af89,2014-12-20,2012-03-16,doubtful,so much changed at once that it may be another page
+contrib/Booking.com/Terms of Service,ad5aba378adfdd78b56e6fd06d59b5a6eda4dcc8,2022-08-17,2022-02-14,right,
+contrib/Allstate/Privacy Policy,eeeff93d64696aace19e91c751c2be5bbfd05eb1,2026-01-08,2025-09-15,wrong,only the way to a setting is described differently
+contrib/Zillow/Privacy Policy,b5222af76ffcb32fc41023037d5bcd36bd2c9a9b,2014-11-04,2014-02-01,right,
+contrib/Wix/Terms of Service,97a97479d6b8a59bd13170aded730f0f6b47d614,2021-10-28,2021-04-08,right,
+contrib/PubMatic/Terms of Service,10cde6c9afe73430e1d9d752683d7e34aa37adb6,2023-10-12,2022-07-26,right,
+contrib/Tp-link/Terms of Service,9e384abfd40e582ba65d065a18311cb4e12b1cc6,2021-12-07,2019-09-01,right,
+contrib/SurveyMonkey/Terms of Service,c8c019948b96f4dc413135bfbc39f814a57cf43f,2024-05-10,2024-02-15,right,
+pga/Quora/Community Guidelines,06e44719a4e37bd4a36a4a977e92060d691909e6,2023-03-23,2022-09-27,right,
+contrib/Coursera/Terms of Service,ff979b8f1901ab97ba934c7ac53d3c0ca68ef6bf,2026-07-03,2026-01-01,right,

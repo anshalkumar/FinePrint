@@ -1,0 +1,484 @@
+{
+ "test": {
+  "edits": 295,
+  "companies": 91,
+  "material": 0.4508,
+  "modified": 119
+ },
+ "thresholds": {
+  "material": 0.8696,
+  "possible": 0.1805
+ },
+ "material": [
+  {
+   "method": "FinePrint",
+   "average_precision": {
+    "value": 0.8876,
+    "low": 0.8346,
+    "high": 0.9332
+   },
+   "auc": {
+    "value": 0.9122,
+    "low": 0.8798,
+    "high": 0.9411
+   },
+   "macro_f1": 0.8261,
+   "read_for_90_percent": 0.5695,
+   "modified_average_precision": {
+    "value": 0.72,
+    "low": 0.5591,
+    "high": 0.8857
+   },
+   "modified_auc": 0.8772
+  },
+  {
+   "method": "Edit distance",
+   "average_precision": {
+    "value": 0.5759,
+    "low": 0.5,
+    "high": 0.6537
+   },
+   "auc": {
+    "value": 0.6855,
+    "low": 0.6311,
+    "high": 0.7375
+   },
+   "macro_f1": 0.6489,
+   "read_for_90_percent": 0.7593,
+   "modified_average_precision": {
+    "value": 0.4158,
+    "low": 0.2776,
+    "high": 0.6012
+   },
+   "modified_auc": 0.6903
+  },
+  {
+   "method": "Length of the clause",
+   "average_precision": {
+    "value": 0.4275,
+    "low": 0.3662,
+    "high": 0.5041
+   },
+   "auc": {
+    "value": 0.5033,
+    "low": 0.4388,
+    "high": 0.5673
+   },
+   "macro_f1": 0.5342,
+   "read_for_90_percent": 0.8373,
+   "modified_average_precision": {
+    "value": 0.2885,
+    "low": 0.1994,
+    "high": 0.4241
+   },
+   "modified_auc": 0.5315
+  },
+  {
+   "method": "Legal keywords",
+   "average_precision": {
+    "value": 0.4614,
+    "low": 0.3988,
+    "high": 0.5415
+   },
+   "auc": {
+    "value": 0.5741,
+    "low": 0.5265,
+    "high": 0.623
+   },
+   "macro_f1": 0.5903,
+   "read_for_90_percent": 0.8441,
+   "modified_average_precision": {
+    "value": 0.2306,
+    "low": 0.168,
+    "high": 0.3357
+   },
+   "modified_auc": 0.4592
+  },
+  {
+   "method": "Embeddings, all-MiniLM-L6-v2",
+   "average_precision": {
+    "value": 0.57,
+    "low": 0.4948,
+    "high": 0.646
+   },
+   "auc": {
+    "value": 0.6696,
+    "low": 0.6148,
+    "high": 0.7206
+   },
+   "macro_f1": 0.6244,
+   "read_for_90_percent": 0.7898,
+   "modified_average_precision": {
+    "value": 0.2737,
+    "low": 0.1884,
+    "high": 0.4282
+   },
+   "modified_auc": 0.5618
+  },
+  {
+   "method": "Embeddings, bge-small-en-v1.5",
+   "average_precision": {
+    "value": 0.5696,
+    "low": 0.4946,
+    "high": 0.6469
+   },
+   "auc": {
+    "value": 0.6691,
+    "low": 0.6142,
+    "high": 0.7203
+   },
+   "macro_f1": 0.6288,
+   "read_for_90_percent": 0.7864,
+   "modified_average_precision": {
+    "value": 0.264,
+    "low": 0.1841,
+    "high": 0.4007
+   },
+   "modified_auc": 0.5581
+  },
+  {
+   "method": "Entailment, nli-deberta-v3-xsmall",
+   "average_precision": {
+    "value": 0.5756,
+    "low": 0.5005,
+    "high": 0.6522
+   },
+   "auc": {
+    "value": 0.6839,
+    "low": 0.6289,
+    "high": 0.7365
+   },
+   "macro_f1": 0.6205,
+   "read_for_90_percent": 0.7525,
+   "modified_average_precision": {
+    "value": 0.4332,
+    "low": 0.2932,
+    "high": 0.6018
+   },
+   "modified_auc": 0.6775
+  },
+  {
+   "method": "Entailment, nli-deberta-v3-small",
+   "average_precision": {
+    "value": 0.5779,
+    "low": 0.5025,
+    "high": 0.6551
+   },
+   "auc": {
+    "value": 0.6903,
+    "low": 0.6348,
+    "high": 0.7418
+   },
+   "macro_f1": 0.6312,
+   "read_for_90_percent": 0.7424,
+   "modified_average_precision": {
+    "value": 0.4467,
+    "low": 0.3116,
+    "high": 0.6142
+   },
+   "modified_auc": 0.7292
+  },
+  {
+   "method": "TF-IDF + logistic regression",
+   "average_precision": {
+    "value": 0.808,
+    "low": 0.7333,
+    "high": 0.8766
+   },
+   "auc": {
+    "value": 0.8618,
+    "low": 0.8178,
+    "high": 0.9026
+   },
+   "macro_f1": 0.7727,
+   "read_for_90_percent": 0.5831,
+   "modified_average_precision": {
+    "value": 0.6975,
+    "low": 0.5455,
+    "high": 0.839
+   },
+   "modified_auc": 0.8618
+  }
+ ],
+ "advantage_in_average_precision": {
+  "Edit distance": {
+   "value": 0.3117,
+   "low": 0.2497,
+   "high": 0.3732
+  },
+  "Length of the clause": {
+   "value": 0.4601,
+   "low": 0.3807,
+   "high": 0.5241
+  },
+  "Legal keywords": {
+   "value": 0.4263,
+   "low": 0.3516,
+   "high": 0.4866
+  },
+  "Embeddings, all-MiniLM-L6-v2": {
+   "value": 0.3176,
+   "low": 0.2573,
+   "high": 0.3782
+  },
+  "Embeddings, bge-small-en-v1.5": {
+   "value": 0.318,
+   "low": 0.258,
+   "high": 0.379
+  },
+  "Entailment, nli-deberta-v3-xsmall": {
+   "value": 0.3121,
+   "low": 0.2491,
+   "high": 0.3737
+  },
+  "Entailment, nli-deberta-v3-small": {
+   "value": 0.3097,
+   "low": 0.2481,
+   "high": 0.3708
+  },
+  "TF-IDF + logistic regression": {
+   "value": 0.0796,
+   "low": 0.0189,
+   "high": 0.1415
+  }
+ },
+ "groups": [
+  {
+   "group": "changes the meaning",
+   "edits": 0.3966,
+   "that_matter": 0.8547,
+   "of_all_that_matter": 0.7519
+  },
+  {
+   "group": "might change the meaning",
+   "edits": 0.1627,
+   "that_matter": 0.375,
+   "of_all_that_matter": 0.1353
+  },
+  {
+   "group": "keeps the meaning",
+   "edits": 0.4407,
+   "that_matter": 0.1154,
+   "of_all_that_matter": 0.1128
+  }
+ ],
+ "contrast": [
+  {
+   "method": "FinePrint",
+   "ranked_right": {
+    "value": 0.95,
+    "low": 0.863,
+    "high": 0.9829
+   }
+  },
+  {
+   "method": "Edit distance",
+   "ranked_right": {
+    "value": 0.0,
+    "low": -0.0,
+    "high": 0.0602
+   }
+  },
+  {
+   "method": "Length of the clause",
+   "ranked_right": {
+    "value": 0.275,
+    "low": 0.1782,
+    "high": 0.3989
+   }
+  },
+  {
+   "method": "Legal keywords",
+   "ranked_right": {
+    "value": 0.4083,
+    "low": 0.2932,
+    "high": 0.5345
+   }
+  },
+  {
+   "method": "Embeddings, all-MiniLM-L6-v2",
+   "ranked_right": {
+    "value": 0.45,
+    "low": 0.3309,
+    "high": 0.5751
+   }
+  },
+  {
+   "method": "Embeddings, bge-small-en-v1.5",
+   "ranked_right": {
+    "value": 0.6833,
+    "low": 0.5577,
+    "high": 0.7869
+   }
+  },
+  {
+   "method": "Entailment, nli-deberta-v3-xsmall",
+   "ranked_right": {
+    "value": 0.9833,
+    "low": 0.9114,
+    "high": 0.9971
+   }
+  },
+  {
+   "method": "Entailment, nli-deberta-v3-small",
+   "ranked_right": {
+    "value": 1.0,
+    "low": 0.9398,
+    "high": 1.0
+   }
+  },
+  {
+   "method": "TF-IDF + logistic regression",
+   "ranked_right": {
+    "value": 0.2167,
+    "low": 0.1312,
+    "high": 0.3362
+   }
+  }
+ ],
+ "contrast_by_category": {
+  "consent and notice": 0.6,
+  "data types": 1.0,
+  "disputes and liability": 1.0,
+  "exceptions": 1.0,
+  "modality": 1.0,
+  "negation": 1.0,
+  "purposes": 1.0,
+  "quantity": 1.0,
+  "recipients": 1.0,
+  "rights and remedies": 1.0,
+  "scope": 1.0,
+  "who does what": 0.8
+ },
+ "ablation": [
+  {
+   "model": "Tiny model, labelled edits only",
+   "seeds": 3,
+   "average_precision": 0.8595,
+   "auc": 0.8864,
+   "read_for_90_percent": 0.5638,
+   "modified_average_precision": 0.7141,
+   "trick_test": 0.7417
+  },
+  {
+   "model": "Tiny model, practice first",
+   "seeds": 3,
+   "average_precision": 0.867,
+   "auc": 0.8839,
+   "read_for_90_percent": 0.5887,
+   "modified_average_precision": 0.6424,
+   "trick_test": 0.8389
+  },
+  {
+   "model": "Tiny model, practice and teachers (shipped)",
+   "seeds": 1,
+   "average_precision": 0.8876,
+   "auc": 0.9122,
+   "read_for_90_percent": 0.5695,
+   "modified_average_precision": 0.72,
+   "trick_test": 0.95
+  },
+  {
+   "model": "Legal BERT, practice first",
+   "seeds": 3,
+   "average_precision": 0.8418,
+   "auc": 0.8923,
+   "read_for_90_percent": 0.5571,
+   "modified_average_precision": 0.5989,
+   "trick_test": 0.5278
+  },
+  {
+   "model": "Larger entailment model",
+   "seeds": 1,
+   "average_precision": 0.8917,
+   "auc": 0.8947,
+   "read_for_90_percent": 0.6068,
+   "modified_average_precision": 0.6461,
+   "trick_test": 0.95
+  },
+  {
+   "model": "TF-IDF + logistic regression",
+   "seeds": 1,
+   "average_precision": 0.808,
+   "auc": 0.8618,
+   "read_for_90_percent": 0.5831,
+   "modified_average_precision": 0.6975,
+   "trick_test": 0.2167
+  },
+  {
+   "model": "Average of the four teachers",
+   "seeds": 1,
+   "average_precision": 0.9117,
+   "auc": 0.9253,
+   "read_for_90_percent": 0.5119,
+   "modified_average_precision": 0.7721,
+   "trick_test": 0.7333
+  }
+ ],
+ "ai_clauses": {
+  "clauses": 236,
+  "companies": 51,
+  "labels": [
+   {
+    "label": "permits",
+    "positives": 87,
+    "precision": 0.7593,
+    "recall": 0.9425,
+    "f1": 0.841,
+    "f1_rules": 0.7113,
+    "average_precision": 0.8892,
+    "average_precision_words": 0.8439
+   },
+   {
+    "label": "denies",
+    "positives": 22,
+    "precision": 0.8636,
+    "recall": 0.8636,
+    "f1": 0.8636,
+    "f1_rules": 0.7347,
+    "average_precision": 0.9002,
+    "average_precision_words": 0.9198
+   },
+   {
+    "label": "choice",
+    "positives": 15,
+    "precision": 1.0,
+    "recall": 0.7333,
+    "f1": 0.8462,
+    "f1_rules": 0.6667,
+    "average_precision": 0.8833,
+    "average_precision_words": 0.8294
+   },
+   {
+    "label": "restricts",
+    "positives": 23,
+    "precision": 0.9375,
+    "recall": 0.6522,
+    "f1": 0.7692,
+    "f1_rules": 0.5789,
+    "average_precision": 0.8947,
+    "average_precision_words": 0.8947
+   }
+  ],
+  "macro_f1": {
+   "value": 0.83,
+   "low": 0.7552,
+   "high": 0.8992
+  },
+  "macro_f1_rules": {
+   "value": 0.6729,
+   "low": 0.5736,
+   "high": 0.7522
+  }
+ },
+ "unfair_tos": {
+  "texts": 1607,
+  "micro_f1": 0.9563,
+  "macro_f1": 0.8091
+ },
+ "opp115": {
+  "texts": 697,
+  "micro_f1": 0.7816,
+  "macro_f1": 0.7325
+ }
+}

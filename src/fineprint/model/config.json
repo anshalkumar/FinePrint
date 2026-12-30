@@ -1,0 +1,38 @@
+{
+ "name": "fineprint-tiny",
+ "max_length": 256,
+ "thresholds": {
+  "material": 0.8696,
+  "possible": 0.1805,
+  "ai:permits": 0.3661,
+  "ai:denies": 0.891,
+  "ai:choice": 0.2579,
+  "ai:restricts": 0.639,
+  "topic:Limits on liability": 0.8698,
+  "topic:Ending accounts": 0.6448,
+  "topic:Changing the terms": 0.7039,
+  "topic:Removing content": 0.6014,
+  "topic:Agreeing by using": 0.6768,
+  "topic:Governing law": 0.7881,
+  "topic:Courts": 0.271,
+  "topic:Arbitration": 0.5,
+  "topic:Data retention": 0.4627,
+  "topic:Data security": 0.7352,
+  "topic:Do Not Track": 0.5,
+  "topic:Collecting data": 0.5335,
+  "topic:Specific regions or groups": 0.3729,
+  "other:Introduction": 0.4234,
+  "topic:Changing the policy": 0.5957,
+  "other:Not covered": 0.241,
+  "other:Contact details": 0.3369,
+  "topic:Sharing data": 0.5279,
+  "topic:Access and deletion": 0.5111,
+  "topic:Choices and controls": 0.5288
+ },
+ "model_share": {
+  "ai:permits": 0.5,
+  "ai:denies": 1.0,
+  "ai:choice": 0.5,
+  "ai:restricts": 0.0
+ }
+}

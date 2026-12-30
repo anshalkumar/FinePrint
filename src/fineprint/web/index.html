@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinePrint explorer</title>
+<meta name="claude:search" content="An explorer for changes in companies' terms of service and privacy policies. Pick a document, open one of its updates and read the edits as a redline, with the ones that change rights, duties or data use marked in yellow and listed first. Below it are charts on AI training clauses, updates that keep their old date, and model benchmarks. Also known as a semantic diff or policy change tracker.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section class="band" id="lead">
+  <div class="inner">
+    <nav aria-label="Sections">
+      <b>FinePrint</b>
+      <a href="#explorer">Explorer</a>
+      <a href="#findings">Findings</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#compare">Compare</a>
+    </nav>
+    <div class="lead">
+      <div>
+        <h1 id="title">The edits that change your rights, out of all the edits that do not</h1>
+        <p>Companies rewrite their terms of service and privacy policies all the time. FinePrint reads every recorded version, throws away the noise, and puts the edits that change what the text means first.</p>
+        <dl class="figures" id="figures"></dl>
+      </div>
+      <div class="paper" id="paper" aria-label="An example update"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="explorer">
+  <div class="inner">
+    <h2>Read what changed</h2>
+    <p class="muted" style="margin-top:10px">Open an update to see its edits as a redline. Yellow marks an edit that the model expects to change a right, a duty, a limit or a data practice.</p>
+    <div class="explorer">
+      <div class="picker">
+        <label for="find" class="small"><b>Find a document</b></label>
+        <input type="search" id="find" placeholder="Zoom, Spotify, privacy" autocomplete="off">
+        <div class="docs" id="docs" role="group" aria-label="Documents"></div>
+        <p class="muted small">The number is how many lasting updates the document had.</p>
+      </div>
+      <div class="sheet" id="sheet" aria-live="polite"><p class="muted">Loading the documents.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="findings">
+  <div class="inner">
+    <h2>What the archive shows</h2>
+    <div class="charts">
+      <figure class="wide">
+        <figcaption><h3 id="ai-title"></h3><p class="muted small" id="ai-note"></p></figcaption>
+        <div id="ai-chart" data-label="Share of companies with each kind of AI training clause, by month"></div>
+        <div id="ai-quotes"></div>
+      </figure>
+      <figure>
+        <figcaption><h3 id="silent-title"></h3><p class="muted small" id="silent-note"></p></figcaption>
+        <div id="silent-chart"></div>
+      </figure>
+      <figure>
+        <figcaption><h3 id="groups-title"></h3><p class="muted small" id="groups-note"></p></figcaption>
+        <div id="groups-chart"></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="benchmarks">
+  <div class="inner">
+    <h2 id="benchmark-title"></h2>
+    <div class="two">
+      <figure>
+        <figcaption><h3>Average precision on real edits</h3><p class="muted small" id="benchmark-note"></p></figcaption>
+        <div id="benchmark-chart"></div>
+      </figure>
+      <div class="notes">
+        <figure>
+          <figcaption><h3>Telling a rewording from a new meaning</h3><p class="muted small" id="contrast-note"></p></figcaption>
+          <div id="contrast-chart"></div>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="compare">
+  <div class="inner">
+    <h2>Compare two versions of your own</h2>
+    <p class="muted" id="offline" style="margin-top:10px">This copy of the page has no server behind it. Install FinePrint and run <code>fineprint serve</code> to compare any two texts here. They stay on your computer.</p>
+    <div id="live" hidden>
+      <div class="compare">
+        <label for="old-text">Earlier version<textarea id="old-text" spellcheck="false"></textarea></label>
+        <label for="new-text">Later version<textarea id="new-text" spellcheck="false"></textarea></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="main" id="run">Compare</button>
+        <button type="button" id="sample">Load an example</button>
+        <label for="doc-type" class="small">Document type</label>
+        <select id="doc-type" style="width:auto">
+          <option>Terms of Service</option>
+          <option>Privacy Policy</option>
+          <option>Community Guidelines</option>
+          <option value="">Other</option>
+        </select>
+      </div>
+      <div id="result" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="inner small">
+    <p>Document histories: <a href="https://opentermsarchive.org">Open Terms Archive</a> contributors, under the Open Data Commons Attribution License 1.0. The scores come from a small language model and can be wrong. Nothing here is legal advice or a statement about any company's intentions.</p>
+  </div>
+</footer>
+
+<div id="tip" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
