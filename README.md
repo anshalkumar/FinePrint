@@ -4,6 +4,9 @@
 privacy policy. It lines up the clauses, throws away the noise, and puts the edits that change a
 right, a duty, a limit or a data practice at the top.
 
+**[Try it in your browser](https://anshalkumar.github.io/FinePrint/)**. There is nothing to install, and the texts you compare stay on
+your device.
+
 ![An update of a real document in the FinePrint demo](docs/images/demo.png)
 
 Companies edit these pages all the time. Many edits are typos, new links or rewordings. Others move
@@ -147,7 +150,12 @@ print("Same date on both versions:", report.silent)
 ```
 
 `POST /api/diff` takes `{"old": "...", "new": "...", "doc_type": "..."}` and returns the same report
-as JSON. The `Dockerfile` runs the demo on port 7860, which is what Hugging Face Spaces expects.
+as JSON.
+
+The [public site](https://anshalkumar.github.io/FinePrint/) has no server at all. `python scripts/build_site.py`
+packs the demo into static files, and the comparison runs in the page: the Python package in
+[Pyodide](https://pyodide.org) and the network in [ONNX Runtime Web](https://onnxruntime.ai). On 294 edits it
+put all but 2 on the same side of the "changes the meaning" line as the native package. The `Dockerfile` runs the demo on port 7860, which is what Hugging Face Spaces expects.
 
 ## What it found
 

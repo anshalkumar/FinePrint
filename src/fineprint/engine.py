@@ -10,7 +10,7 @@ from fineprint.dates import stated_date
 from fineprint.diffing import Span, gap_after, word_diff
 from fineprint.encoding import EditText
 from fineprint.outputs import MATERIAL, POSSIBLE
-from fineprint.scorer import Scorer, default_scorer
+from fineprint.scorer import Reader, default_scorer
 from fineprint.segment import segment
 
 AI_NOTES = {
@@ -106,7 +106,7 @@ class Report:
         }
 
 
-def score_edits(edits: list[EditText], scorer: Scorer) -> list[ScoredEdit]:
+def score_edits(edits: list[EditText], scorer: Reader) -> list[ScoredEdit]:
     """Attach the model's scores to edits, keeping their order."""
     if not edits:
         return []
@@ -136,9 +136,32 @@ def score_edits(edits: list[EditText], scorer: Scorer) -> list[ScoredEdit]:
     return result
 
 
-def compare(old: str, new: str, doc_type: str = "", scorer: Scorer | None = None) -> Report:
-    """Diff two Markdown or plain-text versions of a document by meaning."""
-    scorer = scorer or default_scorer()
+@dataclass(frozen=True, slots=True)
+class Draft:
+    """The edits between two versions, before the model has read them."""
+
+    edits: list[EditText]
+    clauses_old: int
+    clauses_new: int
+    stated_old: date | None
+    stated_new: date | None
+    notes: list[str]
+
+    def report(self, scorer: Reader) -> Report:
+        return Report(
+            edits=sorted(score_edits(self.edits, scorer), key=lambda edit: -edit.material),
+            threshold=scorer.thresholds[MATERIAL],
+            threshold_possible=scorer.thresholds[POSSIBLE],
+            clauses_old=self.clauses_old,
+            clauses_new=self.clauses_new,
+            stated_old=self.stated_old,
+            stated_new=self.stated_new,
+            notes=self.notes,
+        )
+
+
+def find_edits(old: str, new: str, doc_type: str = "") -> Draft:
+    """Everything that `compare` does before it needs the model."""
     before, after = segment(old), segment(new)
     known_old, known_new = {c.key for c in before}, {c.key for c in after}
     removed = [clause for clause in before if clause.key not in known_new]
@@ -147,18 +170,20 @@ def compare(old: str, new: str, doc_type: str = "", scorer: Scorer | None = None
         EditText(edit.old_text, edit.new_text, doc_type, edit.heading, edit.lead_in)
         for edit in align(removed, added)
     ]
-    scored = sorted(score_edits(edits, scorer), key=lambda edit: -edit.material)
     notes = []
     for name, text, clauses in (("old", old, before), ("new", new, after)):
         if text.strip() and not clauses:
             notes.append(f"No English clauses were found in the {name} version.")
-    return Report(
-        edits=scored,
-        threshold=scorer.thresholds[MATERIAL],
-        threshold_possible=scorer.thresholds[POSSIBLE],
+    return Draft(
+        edits=edits,
         clauses_old=len(before),
         clauses_new=len(after),
         stated_old=stated_date(old),
         stated_new=stated_date(new),
         notes=notes,
     )
+
+
+def compare(old: str, new: str, doc_type: str = "", scorer: Reader | None = None) -> Report:
+    """Diff two Markdown or plain-text versions of a document by meaning."""
+    return find_edits(old, new, doc_type).report(scorer or default_scorer())

@@ -11,9 +11,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
-from rapidfuzz import fuzz, process
-from scipy.optimize import linear_sum_assignment
 
+from fineprint.matching import assign, coverage, similarities
 from fineprint.segment import Clause
 
 
@@ -49,18 +48,12 @@ class Edit:
 
 
 def _wording_similarity(old: Sequence[Clause], new: Sequence[Clause]) -> np.ndarray:
-    scores = process.cdist(
-        [clause.key for clause in old],
-        [clause.key for clause in new],
-        scorer=fuzz.ratio,
-        dtype=np.float32,
-    )
-    return scores / 100.0
+    return similarities([clause.key for clause in old], [clause.key for clause in new])
 
 
 def _coverage(part: str, whole: str) -> float:
     """Share of the words in `part` that also occur, in order, inside `whole`."""
-    return fuzz.partial_ratio(part, whole) / 100.0 if len(part) <= len(whole) else 0.0
+    return coverage(part, whole) if len(part) <= len(whole) else 0.0
 
 
 def align(
@@ -77,7 +70,7 @@ def align(
             [[0.03 * (a.heading == b.heading) for b in new] for a in old], dtype=np.float32
         )
         scores = _wording_similarity(old, new) + same_heading
-        rows, columns = linear_sum_assignment(-np.where(scores >= threshold, scores, 0.0))
+        rows, columns = assign(-np.where(scores >= threshold, scores, 0.0))
         for row, column in zip(rows, columns, strict=True):
             if scores[row, column] >= threshold:
                 similarity = min(float(scores[row, column]), 1.0)

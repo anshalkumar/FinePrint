@@ -396,20 +396,58 @@
   }
 
   // ---------------------------------------------------------------------------------------------
-  // Compare your own texts (needs the Python server)
+  // Compare your own texts: with the Python server, or on the public site inside this page
   // ---------------------------------------------------------------------------------------------
 
-  async function compare() {
-    let health = null;
+  async function askServer(texts) {
+    const answer = await fetch("api/diff", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(texts),
+    });
+    if (!answer.ok) throw new Error(`The server answered with status ${answer.status}.`);
+    return answer.json();
+  }
+
+  /** Runs the whole package in a worker. The first call downloads it, the later ones do not. */
+  function browserEngine() {
+    let worker = null;
+    return (texts, tell) =>
+      new Promise((resolve, reject) => {
+        worker ??= new Worker("worker.js", { type: "module" });
+        tell("Loading the model. The first comparison downloads about 30 MB.");
+        worker.onmessage = ({ data }) => {
+          if (data.report) resolve(data.report);
+          else if (data.error) reject(new Error(data.error));
+          else if (data.progress.total) tell(`Judging edit ${data.progress.done + 1} of ${data.progress.total}.`);
+          else tell("Lining up the clauses.");
+        };
+        worker.onerror = (event) => {
+          worker.terminate();
+          worker = null;
+          reject(new Error(event.message || "This browser could not start the model."));
+        };
+        worker.postMessage(texts);
+      });
+  }
+
+  async function findEngine() {
+    if (document.body.dataset.engine === "browser") return browserEngine();
     try {
       const answer = await fetch("api/health");
-      if (answer.ok) health = await answer.json();
+      if (answer.ok && (await answer.json()).status) return askServer;
     } catch {
-      health = null; // a static copy of this page has no server
+      // a plain copy of this page has no server
     }
-    $("#offline").hidden = Boolean(health?.status);
-    $("#live").hidden = !health?.status;
-    if (!health?.status) return;
+    return null;
+  }
+
+  async function compare() {
+    const ask = await findEngine();
+    $("#offline").hidden = Boolean(ask);
+    $("#private").hidden = document.body.dataset.engine !== "browser";
+    $("#live").hidden = !ask;
+    if (!ask) return;
 
     const [old, fresh, run, result] = [$("#old-text"), $("#new-text"), $("#run"), $("#result")];
     $("#sample").addEventListener("click", async () => {
@@ -420,15 +458,10 @@
     });
     run.addEventListener("click", async () => {
       run.disabled = true;
-      result.replaceChildren(el("p", { class: "muted" }, "Reading both versions."));
+      const tell = (text) => result.replaceChildren(el("p", { class: "muted" }, text));
+      tell("Reading both versions.");
       try {
-        const answer = await fetch("api/diff", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ old: old.value, new: fresh.value, doc_type: $("#doc-type").value }),
-        });
-        if (!answer.ok) throw new Error(`The server answered with status ${answer.status}.`);
-        const report = await answer.json();
+        const report = await ask({ old: old.value, new: fresh.value, doc_type: $("#doc-type").value }, tell);
         const counts = { total: report.edits_total, material: report.edits_material, possible: report.edits_possible };
         const changes = counts.material === 1 ? "changes" : "change";
         const more = counts.possible ? `, ${number.format(counts.possible)} more might` : "";

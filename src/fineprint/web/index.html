@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FinePrint explorer</title>
+<meta name="description" content="Finds the edits in terms of service and privacy policies that change what they mean. Explore real updates or compare two texts of your own.">
 <meta name="claude:search" content="An explorer for changes in companies' terms of service and privacy policies. Pick a document, open one of its updates and read the edits as a redline, with the ones that change rights, duties or data use marked in yellow and listed first. Below it are charts on AI training clauses, updates that keep their old date, and model benchmarks. Also known as a semantic diff or policy change tracker.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,6 +22,7 @@
       <a href="#findings">Findings</a>
       <a href="#benchmarks">Benchmarks</a>
       <a href="#compare">Compare</a>
+      <a href="https://github.com/anshalkumar/FinePrint">Code</a>
     </nav>
     <div class="lead">
       <div>
@@ -92,6 +94,7 @@
   <div class="inner">
     <h2>Compare two versions of your own</h2>
     <p class="muted" id="offline" style="margin-top:10px">This copy of the page has no server behind it. Install FinePrint and run <code>fineprint serve</code> to compare any two texts here. They stay on your computer.</p>
+    <p class="muted" id="private" style="margin-top:10px" hidden>Paste two versions of a document. The model runs inside this page, so your texts stay on your device.</p>
     <div id="live" hidden>
       <div class="compare">
         <label for="old-text">Earlier version<textarea id="old-text" spellcheck="false"></textarea></label>

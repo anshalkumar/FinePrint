@@ -8,8 +8,6 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-import onnxruntime
-from tokenizers import Tokenizer
 
 from fineprint import tagger
 from fineprint.ai_clauses import STATEMENTS, may_be_about_training, with_lead_in
@@ -24,46 +22,23 @@ def _log_odds(scores: np.ndarray) -> np.ndarray:
     return np.log(clipped / (1 - clipped))
 
 
-class Scorer:
+class Reader:
     """Everything the package predicts about an edit.
 
     `scorer(edits)` returns {"material": array, "ai:permits": array, "topic:Courts": array, ...},
-    with one probability per edit in each array.
+    with one probability per edit in each array. A subclass runs the network in `score_pairs`.
     """
 
     outputs = ALL
 
-    def __init__(self, folder: Path = MODEL_FOLDER, threads: int = 0) -> None:
-        if not (folder / "model.onnx").exists():
-            raise FileNotFoundError(f"No model.onnx in {folder}. See docs/rebuild.md.")
+    def __init__(self, folder: Path = MODEL_FOLDER) -> None:
         self.config = json.loads((folder / "config.json").read_text(encoding="utf-8"))
         self.thresholds: dict[str, float] = self.config["thresholds"]
-        self.tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
-        self.tokenizer.enable_truncation(self.config["max_length"])
-        self.tokenizer.enable_padding(length=None)
-        options = onnxruntime.SessionOptions()
-        options.intra_op_num_threads = threads
-        self.session = onnxruntime.InferenceSession(
-            str(folder / "model.onnx"), options, providers=["CPUExecutionProvider"]
-        )
         self.taggers = tagger.load(folder / "tags.npz")
 
-    def score_pairs(self, pairs: Sequence[tuple[str, str]], batch: int = 32) -> np.ndarray:
+    def score_pairs(self, pairs: Sequence[tuple[str, str]]) -> np.ndarray:
         """The probability that the second text says something that the first one does not."""
-        scores = np.zeros(len(pairs), dtype=np.float32)
-        order = sorted(range(len(pairs)), key=lambda index: sum(map(len, pairs[index])))
-        for start in range(0, len(order), batch):
-            chosen = order[start : start + batch]
-            encoded = self.tokenizer.encode_batch([pairs[index] for index in chosen])
-            inputs = {
-                "input_ids": [item.ids for item in encoded],
-                "attention_mask": [item.attention_mask for item in encoded],
-                "token_type_ids": [item.type_ids for item in encoded],
-            }
-            inputs = {name: np.array(rows, dtype=np.int64) for name, rows in inputs.items()}
-            logits = self.session.run(["logits"], inputs)[0]
-            scores[chosen] = 1 / (1 + np.exp(-logits[:, 0]))
-        return scores
+        raise NotImplementedError
 
     def read_ai(self, clauses: Sequence[str]) -> np.ndarray:
         """Which statements about AI training does each clause make? Shape (clauses, statements).
@@ -98,6 +73,44 @@ class Scorer:
                 found = self.taggers[group]([clauses[row] for row in rows])
                 for column, name in enumerate(self.taggers[group].labels):
                     scores[name][rows] = found[:, column]
+        return scores
+
+
+class Scorer(Reader):
+    """Runs the network with ONNX Runtime."""
+
+    def __init__(self, folder: Path = MODEL_FOLDER, threads: int = 0) -> None:
+        # Imported here because the web page has neither of them. See browser.py.
+        import onnxruntime
+        from tokenizers import Tokenizer
+
+        if not (folder / "model.onnx").exists():
+            raise FileNotFoundError(f"No model.onnx in {folder}. See docs/rebuild.md.")
+        super().__init__(folder)
+        self.tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
+        self.tokenizer.enable_truncation(self.config["max_length"])
+        self.tokenizer.enable_padding(length=None)
+        options = onnxruntime.SessionOptions()
+        options.intra_op_num_threads = threads
+        self.session = onnxruntime.InferenceSession(
+            str(folder / "model.onnx"), options, providers=["CPUExecutionProvider"]
+        )
+
+    def score_pairs(self, pairs: Sequence[tuple[str, str]], batch: int = 32) -> np.ndarray:
+        """The probability that the second text says something that the first one does not."""
+        scores = np.zeros(len(pairs), dtype=np.float32)
+        order = sorted(range(len(pairs)), key=lambda index: sum(map(len, pairs[index])))
+        for start in range(0, len(order), batch):
+            chosen = order[start : start + batch]
+            encoded = self.tokenizer.encode_batch([pairs[index] for index in chosen])
+            inputs = {
+                "input_ids": [item.ids for item in encoded],
+                "attention_mask": [item.attention_mask for item in encoded],
+                "token_type_ids": [item.type_ids for item in encoded],
+            }
+            inputs = {name: np.array(rows, dtype=np.int64) for name, rows in inputs.items()}
+            logits = self.session.run(["logits"], inputs)[0]
+            scores[chosen] = 1 / (1 + np.exp(-logits[:, 0]))
         return scores
 
 
