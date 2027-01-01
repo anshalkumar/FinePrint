@@ -410,29 +410,42 @@
   }
 
   /** Runs the whole package in a worker. The first call downloads it, the later ones do not. */
-  function browserEngine() {
-    let worker = null;
-    return (texts, tell) =>
-      new Promise((resolve, reject) => {
-        worker ??= new Worker("worker.js", { type: "module" });
-        tell("Loading the model. The first comparison downloads about 30 MB.");
-        worker.onmessage = ({ data }) => {
-          if (data.report) resolve(data.report);
-          else if (data.error) reject(new Error(data.error));
-          else if (data.progress.total) tell(`Judging edit ${data.progress.done + 1} of ${data.progress.total}.`);
-          else tell("Lining up the clauses.");
-        };
-        worker.onerror = (event) => {
-          worker.terminate();
-          worker = null;
-          reject(new Error(event.message || "This browser could not start the model."));
-        };
-        worker.postMessage(texts);
-      });
+  let worker = null;
+  const waiting = new Map();
+  function inWorker(task, payload, onProgress) {
+    if (!worker) {
+      worker = new Worker("worker.js", { type: "module" });
+      worker.onmessage = ({ data }) => {
+        const call = waiting.get(data.id);
+        if (data.progress) return call.onProgress(data.progress);
+        waiting.delete(data.id);
+        if (data.error) call.reject(new Error(data.error));
+        else call.resolve(data.result);
+      };
+      worker.onerror = (event) => {
+        worker.terminate();
+        worker = null;
+        const error = new Error(event.message || "This browser could not start the model.");
+        for (const call of waiting.values()) call.reject(error);
+        waiting.clear();
+      };
+    }
+    return new Promise((resolve, reject) => {
+      const id = crypto.randomUUID();
+      waiting.set(id, { resolve, reject, onProgress });
+      worker.postMessage({ id, task, payload });
+    });
+  }
+
+  function diffInWorker(texts, tell) {
+    tell("Loading the model. The first comparison downloads about 30 MB.");
+    return inWorker("diff", texts, (progress) =>
+      tell(progress.total ? `Judging edit ${progress.done + 1} of ${progress.total}.` : "Lining up the clauses."),
+    );
   }
 
   async function findEngine() {
-    if (document.body.dataset.engine === "browser") return browserEngine();
+    if (document.body.dataset.engine === "browser") return diffInWorker;
     try {
       const answer = await fetch("api/health");
       if (answer.ok && (await answer.json()).status) return askServer;
@@ -480,6 +493,8 @@
       }
     });
   }
+
+  window.FinePrint = { $, el, day, plural, editList, inWorker }; // for live.js
 
   // ---------------------------------------------------------------------------------------------
   // Start

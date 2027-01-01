@@ -1,5 +1,5 @@
-// FinePrint in the browser: the Python package runs in Pyodide, the network in ONNX Runtime Web.
-// Everything is loaded from this site, and the texts never leave the page.
+// FinePrint in the browser: the Python package runs in Pyodide, the networks in ONNX Runtime Web.
+// Everything is loaded from this site, and neither texts nor questions leave the page.
 import * as ort from "./vendor/ort.wasm.min.mjs";
 import { loadPyodide } from "./vendor/pyodide/pyodide.mjs";
 import * as matching from "./matching.js";
@@ -13,32 +13,37 @@ async function bytes(path) {
   return answer.arrayBuffer();
 }
 
-async function startNetwork() {
-  ort.env.wasm.numThreads = 1; // more threads need headers that a static host does not send
-  ort.env.wasm.wasmPaths = here("./vendor/");
-  return ort.InferenceSession.create(new Uint8Array(await bytes("./model.onnx")));
+ort.env.wasm.numThreads = 1; // more threads need headers that a static host does not send
+ort.env.wasm.wasmPaths = here("./vendor/");
+
+/** Keeps the result of `load`, but forgets a failure so that a second click tries again. */
+function once(load) {
+  let result = null;
+  return () =>
+    (result ??= load().catch((error) => {
+      result = null;
+      throw error;
+    }));
 }
 
-async function startPython() {
+const startNetwork = (path) => async () => ort.InferenceSession.create(new Uint8Array(await bytes(path)));
+const networks = {
+  edits: once(startNetwork("./model.onnx")), // FinePrint's own model
+  answers: once(startNetwork("./answers.onnx")), // matches questions with clauses
+};
+
+const python = once(async () => {
   const { numpy } = JSON.parse(new TextDecoder().decode(await bytes("./vendor/files.json")));
-  const [python, code] = await Promise.all([
+  const [runtime, code] = await Promise.all([
     loadPyodide({ indexURL: here("./vendor/pyodide/") }),
     bytes("./fineprint.zip"),
   ]);
-  await python.loadPackage(here(`./vendor/${numpy}`));
-  python.registerJsModule("fineprint_js", matching);
-  python.unpackArchive(code, "zip", { extractDir: "/home/pyodide" });
-  return python.runPython("from fineprint.browser import Comparison; Comparison");
-}
-
-let engine = null;
-function start() {
-  engine ??= Promise.all([startNetwork(), startPython()]).catch((error) => {
-    engine = null; // a second click tries again
-    throw error;
-  });
-  return engine;
-}
+  await runtime.loadPackage(here(`./vendor/${numpy}`));
+  runtime.registerJsModule("fineprint_js", matching);
+  runtime.unpackArchive(code, "zip", { extractDir: "/home/pyodide" });
+  runtime.runPython("from fineprint.browser import Comparison, Desk");
+  return { Comparison: runtime.globals.get("Comparison"), Desk: runtime.globals.get("Desk") };
+});
 
 /** One logit for each [token ids, type ids]. Texts of similar length share a batch. */
 async function run(network, inputs, tell) {
@@ -69,7 +74,7 @@ async function run(network, inputs, tell) {
 }
 
 async function diff({ old, new: fresh, doc_type: type }, tell) {
-  const [network, Comparison] = await start();
+  const [network, { Comparison }] = await Promise.all([networks.edits(), python()]);
   tell({ reading: true });
   const comparison = Comparison(old, fresh, type);
   try {
@@ -80,11 +85,36 @@ async function diff({ old, new: fresh, doc_type: type }, tell) {
   }
 }
 
-self.addEventListener("message", async ({ data }) => {
-  const tell = (progress) => self.postMessage({ progress });
-  try {
-    self.postMessage({ report: await diff(data, tell) });
-  } catch (error) {
-    self.postMessage({ error: error.message });
+let desk = null; // the company that the last question was about
+let deskKey = null;
+
+/** Answer `question` from `documents`, or list what matters in them if the question is null. */
+async function consult({ key, documents, question }, tell) {
+  const [{ Desk }] = await Promise.all([python(), networks.answers()]);
+  tell({ reading: true });
+  if (deskKey !== key) {
+    desk?.destroy();
+    desk = null;
+    desk = Desk(JSON.stringify(documents));
+    deskKey = key;
   }
+  desk.ask(question ?? undefined); // null is not None in Pyodide, undefined is
+  for (;;) {
+    const step = JSON.parse(desk.step());
+    if (!step.network) return step;
+    desk.tell(step.network, await run(await networks[step.network](), step.inputs, tell));
+  }
+}
+
+const tasks = { diff, consult };
+let queue = Promise.resolve(); // one task at a time, because they share one Python
+self.addEventListener("message", ({ data: { id, task, payload } }) => {
+  const tell = (progress) => self.postMessage({ id, progress });
+  queue = queue.then(async () => {
+    try {
+      self.postMessage({ id, result: await tasks[task](payload, tell) });
+    } catch (error) {
+      self.postMessage({ id, error: error.message });
+    }
+  });
 });

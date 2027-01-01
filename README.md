@@ -7,6 +7,9 @@ right, a duty, a limit or a data practice at the top.
 **[Try it in your browser](https://anshalkumar.github.io/FinePrint/)**. There is nothing to install, and the texts you compare stay on
 your device.
 
+**New: look up a company.** The site follows the current terms of more than 450 companies. Search for
+one to see the clauses that matter, then ask questions about the rest. Every answer is a quote.
+
 ![An update of a real document in the FinePrint demo](docs/images/demo.png)
 
 Companies edit these pages all the time. Many edits are typos, new links or rewordings. Others move
@@ -153,9 +156,49 @@ print("Same date on both versions:", report.silent)
 as JSON.
 
 The [public site](https://anshalkumar.github.io/FinePrint/) has no server at all. `python scripts/build_site.py`
-packs the demo into static files, and the comparison runs in the page: the Python package in
+(after `python scripts/update_live.py --out dist/live`, with `--live dist/live`) packs the demo into static files, and the comparison runs in the page: the Python package in
 [Pyodide](https://pyodide.org) and the network in [ONNX Runtime Web](https://onnxruntime.ai). On 294 edits it
 put all but 2 on the same side of the "changes the meaning" line as the native package. The `Dockerfile` runs the demo on port 7860, which is what Hugging Face Spaces expects.
+
+## Look up a company
+
+The public site answers three questions about a company's current documents.
+
+* **What matters in them?** [`matters.py`](src/fineprint/matters.py) knows 13 topics that affect most
+  people, such as selling data, AI training, class actions, refunds and closed accounts. Narrow,
+  readable patterns say in plain words what a clause does. FinePrint's own network does this for AI
+  training. A clause that fits no pattern is quoted without a verdict.
+* **What about my question?** [`answers.py`](src/fineprint/answers.py) is the chat. A word search picks
+  up to 30 clauses, and a small cross-encoder
+  ([ms-marco-MiniLM-L6](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2)) reads each one
+  together with the question. The answer is one to three quotes, or "I found nothing about that".
+  Nothing is generated, so nothing can be invented. It runs inside the page, without an API key.
+* **Is this still the current text?** Open Terms Archive records the pages several times a day. A daily
+  [workflow](.github/workflows/site.yml) reads all documents again with
+  [`update_live.py`](scripts/update_live.py) and lists what changed in the last 30 days. When a visitor
+  opens a company, the page also fetches its latest version. If that is newer, the page reads it again
+  on the spot.
+
+A company that is not tracked can be read too: paste its terms into the page.
+
+How good is it? A language model read both checks below, so they have the same limit as the other labels.
+
+| Check | Result |
+| --- | --- |
+| 49 questions that were not used to build the chat | 42 got an answer, and 33 of those (79%) held a clause that answers the question |
+| 70 random verdicts from the list of what matters | 65 right (93%) |
+
+The questions are in [`questions.csv`](data/annotations/questions.csv). The patterns behind three of the
+five wrong verdicts were corrected after the check.
+
+```python
+from fineprint.ranker import ask, matters  # downloads the 23 MB cross-encoder once
+
+documents = [("Terms of Service", terms_text), ("Privacy Policy", privacy_text)]
+for finding in matters(documents):
+    print(finding.level, finding.matter.question, finding.passage.clause.text)
+print(ask(documents, "Can I get my money back?").quotes[0].passage.clause.text)
+```
 
 ## What it found
 
@@ -290,6 +333,9 @@ more linear models do that.
 * The test set is small: 295 edits by 91 companies. That is why every score has a range.
 * English only. Text in other languages is skipped, and the report says so if nothing else is left.
 * Each edit is judged alone. A definition that changes the meaning of ten other clauses is one edit.
+* The company lookup is as current as the archive. Some pages stopped being recorded: about 40% of the
+  documents show no change for a year, and the site warns about each of them. It reads the terms of
+  service and the privacy policy only, in the version for the country that the archive records.
 * This is a reading aid. It is not legal advice.
 
 ## Train it yourself
@@ -317,6 +363,8 @@ The labelling rules are in [`docs/annotation_guidelines.md`](docs/annotation_gui
   share-alike licences. The part that names clause types in privacy policies was trained on OPP-115,
   which is for research, teaching and scholarship only. The [model card](docs/model_card.md) lists all
   sources and tells you how to train without that one.
+* **The cross-encoder for questions** is used as it comes, under Apache 2.0. It was trained on
+  [MS MARCO](https://microsoft.github.io/msmarco/), which is meant for non-commercial research.
 * **Code:** [MIT](LICENSE).
 
 ## Related work

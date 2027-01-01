@@ -1,0 +1,50 @@
+service,question,status,answered
+Vimeo,do i keep the rights to my videos,found,no
+Vimeo,is there a limit on storage,found,no
+SoundCloud,can i sue them,near,
+Goodreads,who owns my reviews,found,yes
+Yelp,can they remove my review,found,yes
+Deliveroo,can i get a refund if my food is late,found,no
+OpenSea,what if my nft gets stolen,found,no
+Hugging Face,who owns the models i upload,found,yes
+Perplexity,do they train on my questions,found,yes
+Cursor,is my code used for training,found,yes
+Flickr,can i use flickr for my business,found,yes
+OkCupid,can they share my photos with other dating apps,near,
+Coinbase,what if someone hacks my account,found,yes
+DeepSeek,where is my data stored,found,yes
+Signal,can signal read my messages,found,yes
+Wise,what happens if i send money to the wrong person,found,yes
+NordVPN,do they keep logs,found,no
+NordVPN,can i get my money back after 20 days,found,yes
+Wikipedia,can i copy articles,found,yes
+Instacart,can i tip after delivery,found,yes
+WeTransfer,when are my files deleted,found,yes
+Meetup,who made the eiffel tower,nothing,
+Kick,how much do streamers earn,nothing,
+Bandcamp,how do i cancel my subscription,found,yes
+DuckDuckGo,do they sell my searches,found,yes
+Vimeo,will they refund my yearly plan,found,yes
+SoundCloud,can they use my music to train ai,found,yes
+SoundCloud,what age can i join,found,yes
+Goodreads,do they sell my information,near,
+Yelp,can i write a review of my own business,found,yes
+Deliveroo,do they track my location,found,no
+OpenSea,are fees refundable,found,yes
+Hugging Face,can they close my account,found,yes
+Perplexity,how long is my data kept,found,yes
+Cursor,what happens if i cancel mid month,found,yes
+Flickr,what happens to my photos if i stop paying,found,no
+OkCupid,can i be banned for no reason,found,yes
+Coinbase,can i use it if i am 16,nothing,
+DeepSeek,do they give data to the government,found,yes
+Signal,do they keep my contacts,found,no
+Wise,how do i close my account,found,yes
+NordVPN,does it renew automatically,found,yes
+Proton Mail,what happens if i forget my password,found,yes
+Wikipedia,do they show ads,near,
+Instacart,do they share my data with stores,found,yes
+WeTransfer,can they use my files for ai,found,yes
+Kick,can they change the terms without telling me,found,yes
+Substack,do they track what i read,found,no
+DuckDuckGo,do they track my searches,found,yes

@@ -18,6 +18,8 @@
   <div class="inner">
     <nav aria-label="Sections">
       <b>FinePrint</b>
+      <a href="#company" data-live hidden>Look up</a>
+      <a href="#recent" data-live hidden>New changes</a>
       <a href="#explorer">Explorer</a>
       <a href="#findings">Findings</a>
       <a href="#benchmarks">Benchmarks</a>
@@ -28,6 +30,7 @@
       <div>
         <h1 id="title">The edits that change your rights, out of all the edits that do not</h1>
         <p>Companies rewrite their terms of service and privacy policies all the time. FinePrint reads every recorded version, throws away the noise, and puts the edits that change what the text means first.</p>
+        <p data-live hidden><a class="button" href="#company">Look up a company</a></p>
         <dl class="figures" id="figures"></dl>
       </div>
       <div class="paper" id="paper" aria-label="An example update"></div>
@@ -35,9 +38,34 @@
   </div>
 </section>
 
+<section class="band" id="company" data-live hidden>
+  <div class="inner">
+    <h2>What did you agree to?</h2>
+    <p class="muted" style="margin-top:10px">Search for a company to see the terms that matter, taken from the latest recorded version of its documents. Then ask about anything else.</p>
+    <form class="lookup" id="lookup" role="search">
+      <label for="company-name" class="small"><b>Company</b></label>
+      <div class="lookup-box">
+        <input type="search" id="company-name" placeholder="Spotify, Instagram, PayPal" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="company-options" aria-autocomplete="list">
+        <div class="options" id="company-options" role="listbox" aria-label="Companies" hidden></div>
+      </div>
+      <div class="chips" id="popular"></div>
+      <p class="muted small" id="tracked"></p>
+    </form>
+    <div id="company-view"></div>
+  </div>
+</section>
+
+<section class="band" id="recent" data-live hidden>
+  <div class="inner">
+    <h2>Changed in the last 30 days</h2>
+    <p class="muted" style="margin-top:10px" id="recent-note"></p>
+    <div class="updates" id="recent-list" style="margin-top:20px"></div>
+  </div>
+</section>
+
 <section class="band" id="explorer">
   <div class="inner">
-    <h2>Read what changed</h2>
+    <h2>Read earlier changes</h2>
     <p class="muted" style="margin-top:10px">Open an update to see its edits as a redline. Yellow marks an edit that the model expects to change a right, a duty, a limit or a data practice.</p>
     <div class="explorer">
       <div class="picker">
@@ -124,5 +152,6 @@
 
 <div id="tip" role="status" hidden></div>
 <script src="app.js"></script>
+<script src="live.js"></script>
 </body>
 </html>

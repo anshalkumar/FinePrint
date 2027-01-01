@@ -76,29 +76,25 @@ class Reader:
         return scores
 
 
-class Scorer(Reader):
-    """Runs the network with ONNX Runtime."""
+class Network:
+    """A BERT that gives one logit for a pair of texts, in ONNX Runtime."""
 
-    def __init__(self, folder: Path = MODEL_FOLDER, threads: int = 0) -> None:
+    def __init__(self, model: Path, tokenizer: Path, max_length: int, threads: int = 0) -> None:
         # Imported here because the web page has neither of them. See browser.py.
         import onnxruntime
         from tokenizers import Tokenizer
 
-        if not (folder / "model.onnx").exists():
-            raise FileNotFoundError(f"No model.onnx in {folder}. See docs/rebuild.md.")
-        super().__init__(folder)
-        self.tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
-        self.tokenizer.enable_truncation(self.config["max_length"])
+        self.tokenizer = Tokenizer.from_file(str(tokenizer))
+        self.tokenizer.enable_truncation(max_length)
         self.tokenizer.enable_padding(length=None)
         options = onnxruntime.SessionOptions()
         options.intra_op_num_threads = threads
         self.session = onnxruntime.InferenceSession(
-            str(folder / "model.onnx"), options, providers=["CPUExecutionProvider"]
+            str(model), options, providers=["CPUExecutionProvider"]
         )
 
-    def score_pairs(self, pairs: Sequence[tuple[str, str]], batch: int = 32) -> np.ndarray:
-        """The probability that the second text says something that the first one does not."""
-        scores = np.zeros(len(pairs), dtype=np.float32)
+    def __call__(self, pairs: Sequence[tuple[str, str]], batch: int = 32) -> np.ndarray:
+        logits = np.zeros(len(pairs), dtype=np.float32)
         order = sorted(range(len(pairs)), key=lambda index: sum(map(len, pairs[index])))
         for start in range(0, len(order), batch):
             chosen = order[start : start + batch]
@@ -109,9 +105,25 @@ class Scorer(Reader):
                 "token_type_ids": [item.type_ids for item in encoded],
             }
             inputs = {name: np.array(rows, dtype=np.int64) for name, rows in inputs.items()}
-            logits = self.session.run(["logits"], inputs)[0]
-            scores[chosen] = 1 / (1 + np.exp(-logits[:, 0]))
-        return scores
+            logits[chosen] = self.session.run(["logits"], inputs)[0][:, 0]
+        return logits
+
+
+class Scorer(Reader):
+    """Runs FinePrint's own network with ONNX Runtime."""
+
+    def __init__(self, folder: Path = MODEL_FOLDER, threads: int = 0) -> None:
+        if not (folder / "model.onnx").exists():
+            raise FileNotFoundError(f"No model.onnx in {folder}. See docs/rebuild.md.")
+        super().__init__(folder)
+        self.network = Network(
+            folder / "model.onnx", folder / "tokenizer.json", self.config["max_length"], threads
+        )
+        self.session = self.network.session
+
+    def score_pairs(self, pairs: Sequence[tuple[str, str]], batch: int = 32) -> np.ndarray:
+        """The probability that the second text says something that the first one does not."""
+        return 1 / (1 + np.exp(-self.network(pairs, batch)))
 
 
 @lru_cache(maxsize=1)
