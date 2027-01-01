@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from fineprint.diffing import Span, gap_after, word_diff
+from fineprint.diffing import Span, shorten, word_diff
 from fineprint.engine import AI_NOTES
 from fineprint.outputs import MATERIAL, POSSIBLE
 from fineprint.scorer import Scorer
@@ -54,24 +54,6 @@ EXAMPLE_NOTE = (
 )
 
 
-def shorten(spans: list[Span], limit: int = WORDS) -> list[list[str]]:
-    """Trim long runs so the page stays small. Changed words keep more room than unchanged ones."""
-    result = []
-    for place, span in enumerate(spans):
-        words = span.text.split()
-        room = limit if span.op == "same" else 3 * limit
-        if len(words) > room:
-            half = room // 2
-            if span.op != "same" or place == len(spans) - 1:
-                words = [*words[:room], "…"]
-            elif place == 0:
-                words = ["…", *words[-room:]]
-            else:
-                words = [*words[:half], "…", *words[-half:]]
-        result.append([span.op, " ".join(words) + gap_after(spans, place)])
-    return result
-
-
 def day(seconds: int) -> str:
     return pd.Timestamp(seconds, unit="s").strftime("%Y-%m-%d")
 
@@ -89,7 +71,7 @@ def edit_card(row: dict, topics: list[str], limits: dict[str, float]) -> dict:
         "kind": row["kind"],
         "heading": row["heading"],
         "lead_in": " ".join(row["lead_in"].split()[-WORDS:]),
-        "spans": shorten(spans),
+        "spans": shorten(spans, WORDS),
         "material": round(float(row[MATERIAL]), 3),
         "topics": [name.removeprefix("topic:") for name in found[:2]],
         "ai": [name for name in AI_NOTES if row[f"ai:{name}"] >= limits[f"ai:{name}"]],

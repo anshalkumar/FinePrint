@@ -95,6 +95,24 @@ def gap_after(spans: list[Span], index: int) -> str:
     return " " if span.text[-1:].isalnum() and after.text[:1].isalnum() else ""
 
 
+def shorten(spans: list[Span], limit: int) -> list[list[str]]:
+    """Trim long runs so the page stays small. Changed words keep more room than unchanged ones."""
+    result = []
+    for place, span in enumerate(spans):
+        words = span.text.split()
+        room = limit if span.op == "same" else 3 * limit
+        if len(words) > room:
+            half = room // 2
+            if span.op != "same" or place == len(spans) - 1:
+                words = [*words[:room], "…"]
+            elif place == 0:
+                words = ["…", *words[-room:]]
+            else:
+                words = [*words[:half], "…", *words[-half:]]
+        result.append([span.op, " ".join(words) + gap_after(spans, place)])
+    return result
+
+
 def render(spans: list[Span], context: int | None = None) -> str:
     """Render a diff as text: [-deleted-]{+inserted+}. `context` trims long unchanged runs."""
     parts = []

@@ -1,6 +1,9 @@
 """Build the public website: the demo page with FinePrint itself running in the visitor's browser.
 
-    python scripts/build_site.py --out dist/site
+    python scripts/update_live.py --out dist/live
+    python scripts/build_site.py --live dist/live --out dist/site
+
+Without --live, the page has no company lookup, no chat and no list of new changes.
 
 The result is a folder of static files. It needs no server, so any static host can serve it. The
 browser builds of Python, numpy and ONNX Runtime are downloaded once, checked against the hashes
@@ -18,6 +21,8 @@ import tarfile
 import urllib.request
 import zipfile
 from pathlib import Path
+
+from fineprint.ranker import download as download_ranker
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "src" / "fineprint"
@@ -53,13 +58,16 @@ PYTHON_FILES = (
     "__init__.py",
     "ai_clauses.py",
     "align.py",
+    "answers.py",
     "browser.py",
     "dates.py",
     "diffing.py",
     "encoding.py",
     "engine.py",
     "matching.py",
+    "matters.py",
     "outputs.py",
+    "retrieval.py",
     "scorer.py",
     "segment.py",
     "tagger.py",
@@ -90,7 +98,9 @@ def unpack(archive: bytes, folder: str, names: tuple[str, ...], out: Path) -> No
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=ROOT / "dist" / "site")
-    out = parser.parse_args().out
+    parser.add_argument("--live", type=Path, help="the folder that update_live.py wrote")
+    args = parser.parse_args()
+    out = args.out
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(PACKAGE / "web", out)
@@ -109,7 +119,11 @@ def main() -> None:
     (vendor / NUMPY).write_bytes(download(NUMPY_WHEEL))
     (vendor / "files.json").write_text(json.dumps({"numpy": NUMPY}), encoding="utf-8")
 
+    if args.live:
+        shutil.copytree(args.live, out / "live")
+
     shutil.copy(PACKAGE / "model" / "model.onnx", out)
+    shutil.copy(download_ranker(), out / "answers.onnx")
     with zipfile.ZipFile(out / "fineprint.zip", "w", zipfile.ZIP_DEFLATED) as code:
         for name in PYTHON_FILES:
             code.write(PACKAGE / name, f"fineprint/{name}")

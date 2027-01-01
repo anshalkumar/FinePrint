@@ -37,6 +37,12 @@ A second reading of 120 test edits and of 90 AI clauses, made without seeing the
 50 updates that changed the meaning of a page and kept its old date, drawn at random and read one by
 one: `right`, `doubtful` or `wrong`, with a reason for the last two.
 
+## `annotations/questions.csv`
+
+49 questions to the chat about current documents (1 January 2027), written before the answers were seen.
+`status` is what the chat decided: `found`, `near` or `nothing`. `answered` says, for `found`, whether one
+of the quotes answers the question. A language model wrote the questions and read the answers.
+
 ## `contrast/dev_pairs.jsonl` and `contrast/test_pairs.jsonl`
 
 Two sets of 60 hand-written sentences, five for each of 12 kinds of change. Each sentence comes with a
