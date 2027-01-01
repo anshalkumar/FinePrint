@@ -44,11 +44,17 @@ def test_the_tokenizer_gives_the_same_ids():
         assert ours.encode(*pair) == (wanted.ids, wanted.type_ids), pair
 
 
+class OneByOne(Scorer):
+    """The 8-bit network's scores depend a little on the batch, so both sides use batches of one."""
+
+    def score_pairs(self, pairs, batch=1):
+        return super().score_pairs(pairs, 1)
+
+
 def test_two_steps_give_the_same_report():
     old, new = ((ROOT / "examples" / f"{name}.md").read_text("utf-8") for name in ("old", "new"))
-    scorer = Scorer(threads=1)
+    scorer = OneByOne(threads=1)
     comparison = Comparison(old, new, "Terms of Service")
-    inputs = json.loads(comparison.prepare())
     logits = [
         scorer.session.run(
             ["logits"],
@@ -58,15 +64,10 @@ def test_two_steps_give_the_same_report():
                 "token_type_ids": np.array([types]),
             },
         )[0][0, 0]
-        for ids, types in inputs
+        for ids, types in json.loads(comparison.prepare())
     ]
-    found = json.loads(comparison.finish(logits))
     wanted = compare(old, new, "Terms of Service", scorer).as_dict()
-    for name in ("edits_total", "edits_material", "edits_possible", "silent", "stated_new"):
-        assert found[name] == wanted[name]
-    assert [edit["new"] for edit in found["edits"][:5]] == [
-        edit["new"] for edit in wanted["edits"][:5]
-    ]
+    assert json.loads(comparison.finish(logits)) == json.loads(json.dumps(wanted))
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
